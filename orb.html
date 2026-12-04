@@ -467,6 +467,7 @@ body.world-active #answers,body.world-active #caption{visibility:hidden}
 
 <script src="site-config.js"></script>
 <script src="orb-checkin.js"></script>
+<script src="orb-time.js"></script>
 <script src="orb-language.js"></script>
 <script src="voice-config.js"></script>
 <script src="orb-live.js"></script>
@@ -579,7 +580,7 @@ const Brain={
     if(this.down && stage!=="scene_update") return fallback;
     try{
       const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(), 8000);
-      const ctx={ stage, includePortrait:window.OrbVisual.enabled && !!window.OrbPortrait.reference, voiceVariation:window.OrbLanguage.variation, visualEnabled:window.OrbVisual.enabled, recentLines:this.recent.slice(-8), person:{
+      const ctx={ stage, partOfDay:window.OrbTime.partOfDay(), includePortrait:window.OrbVisual.enabled && !!window.OrbPortrait.reference, voiceVariation:window.OrbLanguage.variation, visualEnabled:window.OrbVisual.enabled, recentLines:this.recent.slice(-8), person:{
         sceneRequest:window.OrbVisual.enabled ? S.sceneRequest||"" : "",
         initialCheckIn:window.OrbVisual.enabled ? S.initialCheckIn : null,
         initialWords:window.OrbVisual.enabled ? S.initialWords||"" : "",

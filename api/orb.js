@@ -15,6 +15,7 @@ const { sign } = require("../lib/orb-visual");
 const { findImagery, anchorVisual } = require("../lib/orb-imagery");
 const { clean: cleanCheckIn } = require("../orb-checkin");
 const { instructions: GUIDED_IMAGERY, steps: IMAGERY_STEPS } = require("../orb-guidance");
+const OrbTime = require("../orb-time");
 const MODEL_DEFAULT = "claude-haiku-4-5";
 const RATE_LIMIT_PER_MIN = 40;
 const bucket = new Map();
@@ -47,7 +48,7 @@ VISUALIZATION EXERCISE: Gather information through gentle sensory imagination. I
 
 STAGES — the app controls the flow; you only voice the current stage:
 - live_reflect: person.rawAnswer contains the live check-in transcript (visitor and orb text). This may contain partial speech and corrections, not completed turns. Use the visitor's latest meaning in context, ask gently if uncertain, and give a tentative brief reflection. Stay at the opening feelings check-in: do not ask for intensity, a destination, or advance the journey. Never treat quoted orb text as the visitor's feelings. Return crisis true when appropriate. Return no visual and no moods.
-- greet: welcome them into the dark; invite one slow breath with you.
+- greet: welcome them into this quiet space; invite one slow breath with you.
 - breathe: invite one comfortable, unforced breath, with no holds or required pace.
 - settle: invite them to look around or optionally rest their eyes while the place appears; never require closed eyes.
 - ask_feelings: invite them to imagine their current feeling as a texture or a movement; ask what they notice. Ordinary feeling words are welcome if imagining is difficult.
@@ -57,7 +58,7 @@ STAGES — the app controls the flow; you only voice the current stage:
 - grip_response: person.grip is their number; respond with proportionate care, no drama.
 - ask_destination: invite them to imagine a moment with a little more ease, and ask what quality they would like to feel there.
 - scene_intro: when visualEnabled is true, invent a specific natural place from the visitor's sensory images, initialWords, rawAnswer and desired feeling. There is no preset scene catalogue or feeling-to-location mapping. The spoken introduction and visual must describe the SAME newly imagined place. When visualEnabled is false, evoke the app's simple fallback location in person.sceneKey.
-- arrive: they have just opened their eyes inside the place; welcome them to it — it exists only for them, made tonight.
+- arrive: they have just opened their eyes inside the place; welcome them to it — it exists only for them, made just now.
 - release_invite: invite them to hand over one thing they're carrying — a word or a few — and let the place take it.
 - scene_update: reflect what they noticed in the visualization exercise, without interpreting it as a diagnosis. Their words guide the imagery in the background; do not mention clips, prompts or rendering in the spoken line. Never claim a change has already appeared.
 - release_response: person.lastReleased is what they just set down; let it drift away in this scene's own imagery; remind them it needs nothing from them now.
@@ -124,6 +125,7 @@ module.exports = async (req, res) => {
   const chosenPlace = body.visualEnabled === true ? clip(person.placeWords, 120) : "";
   const ctx = {
     stage,
+    partOfDay: OrbTime.clean(body.partOfDay),
     voiceVariation: [0,1,2].includes(body.voiceVariation) ? body.voiceVariation : 0,
     visualEnabled: body.visualEnabled === true,
     includePortrait: body.visualEnabled === true && body.includePortrait === true,
@@ -170,7 +172,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         model: process.env.ANTHROPIC_MODEL || MODEL_DEFAULT,
         max_tokens: 550,
-        system: ORB_MIND + "\n\n" + GUIDED_IMAGERY + (ctx.includePortrait ? "\nPHOTO REFERENCE MODE: The visitor explicitly chose to include their own photo. This overrides the no-people restriction only for that one referenced person. Include the person from Image 1 in the requested gentle activity, such as floating above clouds or walking calmly. Their appearance and clothing come only from the reference photo, which you do not see; do not guess identity, age, ethnicity, health, or mood from it. Use an external viewpoint so they can see themselves. No other people, dangerous action, nudity, or dialogue. The photo is sent separately to the video provider; never request or emit it here. Follow their explicit activity preferences without promising a feeling." : ""),
+        system: ORB_MIND + "\n\n" + OrbTime.instruction(ctx.partOfDay) + "\n\n" + GUIDED_IMAGERY + (ctx.includePortrait ? "\nPHOTO REFERENCE MODE: The visitor explicitly chose to include their own photo. This overrides the no-people restriction only for that one referenced person. Include the person from Image 1 in the requested gentle activity, such as floating above clouds or walking calmly. Their appearance and clothing come only from the reference photo, which you do not see; do not guess identity, age, ethnicity, health, or mood from it. Use an external viewpoint so they can see themselves. No other people, dangerous action, nudity, or dialogue. The photo is sent separately to the video provider; never request or emit it here. Follow their explicit activity preferences without promising a feeling." : ""),
         messages: [{ role: "user", content: "Voice this moment of the session:\n" + JSON.stringify(ctx) }]
       })
     });

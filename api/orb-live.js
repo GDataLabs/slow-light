@@ -47,6 +47,7 @@ module.exports = async (req, res) => {
   if (!originOk) return res.status(403).json({ error: 'This check-in only serves its configured sites.' });
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
+  const instructions = INSTRUCTIONS + '\n' + require('../orb-time').instruction(body && body.partOfDay);
   if (!body || typeof body !== 'object') return res.status(400).json({ error: 'Invalid request.' });
   if (body.action === 'close') {
     const id = key && readTicket(body.ticket, key);
@@ -76,7 +77,7 @@ module.exports = async (req, res) => {
       model: 'models/' + model,
       generationConfig: { responseModalities: ['AUDIO'],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } },
-      systemInstruction: { parts: [{ text: INSTRUCTIONS.replace('Delegate to the backend when a feeling needs clarification or a careful reflection. Backend results are suggestions for this check-in, not proof of improvement or completed actions. You have no other tools.', 'Ask for clarification when a feeling is unclear. You have no tools.') }] },
+      systemInstruction: { parts: [{ text: instructions.replace('Delegate to the backend when a feeling needs clarification or a careful reflection. Backend results are suggestions for this check-in, not proof of improvement or completed actions. You have no other tools.', 'Ask for clarification when a feeling is unclear. You have no tools.') }] },
       inputAudioTranscription: {}, outputAudioTranscription: {}
     };
     try {
@@ -96,7 +97,7 @@ module.exports = async (req, res) => {
     const upstream = await fetch(API, {
       method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ session: {
-        model: 'gpt-live-1', instructions: INSTRUCTIONS, store: false,
+        model: 'gpt-live-1', instructions, store: false,
         audio: { output: { voice: 'marin' } }, delegation: { type: 'client' },
         client: { data_channel: {
           allowed_client_events: ['session.instructions.append', 'session.thinking.append', 'session.commentary.append', 'session.close'],

@@ -55,7 +55,7 @@
         // the session that was created, rather than losing its identity.
         const response = await fetch(this.endpoint, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'start', sdp: this.peer.localDescription.sdp }),
+          body: JSON.stringify({ action: 'start', sdp: this.peer.localDescription.sdp, partOfDay: root.OrbTime?.partOfDay() }),
           signal: AbortSignal.timeout(25000)
         });
         const result = await response.json();
@@ -136,7 +136,7 @@
         const context = fragments.map(f => `${f.speaker}: ${f.delta}`).join('\n').slice(-6000);
         const response = await fetch(this.options.brain || '/api/orb', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ stage: 'live_reflect', visualEnabled: false, person: { rawAnswer: context } }),
+          body: JSON.stringify({ stage: 'live_reflect', partOfDay: root.OrbTime?.partOfDay(), visualEnabled: false, person: { rawAnswer: context } }),
           signal: AbortSignal.any([task.signal, AbortSignal.timeout(8000)])
         });
         if (!response.ok) throw new Error('Backend unavailable');

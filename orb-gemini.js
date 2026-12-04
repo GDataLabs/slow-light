@@ -34,7 +34,7 @@
           }
           this.socket.send(JSON.stringify({realtimeInput:{audio:{data:btoa(String.fromCharCode(...bytes)),mimeType:'audio/pcm;rate=16000'}}}));
         };
-        const response = await fetch(this.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start',provider:'gemini'}),signal:AbortSignal.timeout(20000)});
+        const response = await fetch(this.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start',provider:'gemini',partOfDay:root.OrbTime?.partOfDay()}),signal:AbortSignal.timeout(20000)});
         const result = await response.json();
         if (this.state !== 'connecting') return;
         if (!response.ok) throw new Error(result.error || 'Gemini Live could not connect.');
