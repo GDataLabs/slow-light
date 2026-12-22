@@ -22,6 +22,14 @@ Optional hardening: add `ALLOWED_ORIGINS` env var (comma-separated origins)
 if other sites should be allowed to use the proxy; same-site requests are
 always allowed.
 
+## g-datalabs.com/slow-light
+
+The main website forwards `/slow-light` to `https://slow-light.vercel.app`. The two
+rewrites are written into the website's `vercel.json` by step 6 of `deploy-guideai.sh`
+in the GuideAI repo; keep them there, because that step replaces the whole list.
+`lib/site-origins.js` lets g-datalabs.com use the AI and voice functions, and
+`site-config.js` points that address at them. Pushing this repo updates both addresses.
+
 ## GitHub Pages
 
 Pages can't run functions, so by default the orb there uses the browser

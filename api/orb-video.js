@@ -11,7 +11,7 @@ function safeURL(value) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const origin = req.headers.origin || '';
-  const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim().replace(/\/$/, ''));
+  const allowed = require('../lib/site-origins')().split(',').map(s => s.trim().replace(/\/$/, ''));
   let same = false;
   try { same = new URL(origin).host === req.headers.host; } catch {}
   if (origin && !same && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) && !allowed.includes(origin)) return res.status(403).json({ error: 'Origin not allowed.' });

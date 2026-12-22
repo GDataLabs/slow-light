@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
   const origin = req.headers.origin || "";
   let sameHost = false;
   try { sameHost = origin ? new URL(origin).host === req.headers.host : false; } catch (e) {}
-  const allowed = (process.env.ALLOWED_ORIGINS || "")
+  const allowed = require('../lib/site-origins')()
     .split(",").map(s => s.trim().replace(/\/+$/, "")).filter(Boolean);
   const originOk = !origin || sameHost || allowed.includes(origin.replace(/\/+$/, ""));
 

@@ -5,15 +5,18 @@
    (ELEVENLABS_KEY and ANTHROPIC_KEY). */
 (function(){
   var vercel = "https://slow-light.vercel.app";
-  var onVercel = /vercel\.app$/.test(location.hostname);
+  var host = location.hostname;
+  var own = /^slow-light[a-z0-9-]*\.vercel\.app$/.test(host);   // Slow Light's own Vercel address
+  var local = /^(localhost|127\.0\.0\.1)$/.test(host);
+  // Everywhere else (g-datalabs.com/slow-light, github.io) borrows Vercel's functions.
+  // The functions accept those sites through lib/site-origins.js and ALLOWED_ORIGINS.
+  var api = own ? "" : vercel;
+  var voice = own || local ? "" : vercel;   // these two run locally in development
   window.SLOWLIGHT_PUBLIC = {
-    // ElevenLabs proxy: same-site on Vercel; the GitHub Pages copy borrows Vercel's.
-    proxy: /github\.io$/.test(location.hostname) ? vercel + "/api/eleven" : "/api/eleven",
-    // The orb's mind: same-site on Vercel; everywhere else (github.io, localhost) borrows Vercel's.
-    world: onVercel ? "/api/orb-world" : vercel + "/api/orb-world",
-    video: onVercel ? "/api/orb-video" : vercel + "/api/orb-video",
-    // Live voice uses a local function for local development; Pages borrows Vercel's.
-    live: /github\.io$/.test(location.hostname) ? vercel + "/api/orb-live" : "/api/orb-live",
-    brain: onVercel ? "/api/orb" : vercel + "/api/orb"
+    proxy: voice + "/api/eleven",
+    live: voice + "/api/orb-live",
+    world: api + "/api/orb-world",
+    video: api + "/api/orb-video",
+    brain: api + "/api/orb"
   };
 })();

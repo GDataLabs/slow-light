@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Vary', 'Origin');
   const origin = req.headers.origin || '';
-  const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
+  const allowed = require('../lib/site-origins')().split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
   let sameHost = false;
   try { sameHost = new URL(origin).host === req.headers.host; } catch {}
   const originOk = sameHost || allowed.includes(origin);

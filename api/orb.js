@@ -78,7 +78,7 @@ module.exports = async (req, res) => {
   let sameHost = false;
   try { sameHost = origin ? new URL(origin).host === req.headers.host : false; } catch (e) {}
   const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  const allowed = (process.env.ALLOWED_ORIGINS || "")
+  const allowed = require('../lib/site-origins')()
     .split(",").map(s => s.trim().replace(/\/+$/, "")).filter(Boolean);
   const originOk = !origin || sameHost || isLocal || allowed.includes(origin.replace(/\/+$/, ""));
 
