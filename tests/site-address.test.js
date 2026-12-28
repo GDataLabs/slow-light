@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const config = hostname => { const w = {}; vm.runInNewContext(fs.readFileSync('site-config.js', 'utf8'), { window: w, location: { hostname } }); return w.SLOWLIGHT_PUBLIC; };
 const V = 'https://slow-light.vercel.app';
 test('g-datalabs.com and GitHub Pages use the Vercel functions', () => {
-  for (const h of ['www.g-datalabs.com', 'g-datalabs.com', 'gdatalabs.github.io']) for (const u of Object.values(config(h))) assert.ok(u.startsWith(V + '/api/'), h + ' ' + u);
+  for (const h of ['www.g-datalabs.com', 'g-datalabs.com', 'g-datalabs-website.vercel.app', 'gdatalabs.github.io']) for (const u of Object.values(config(h))) assert.ok(u.startsWith(V + '/api/'), h + ' ' + u);
 });
 test('its own address and local development are unchanged', () => {
   for (const u of Object.values(config('slow-light.vercel.app'))) assert.ok(u.startsWith('/api/'));
@@ -16,5 +16,5 @@ test('the functions accept g-datalabs.com and still refuse strangers', async () 
     return code;
   };
   for (const n of ['orb', 'orb-live', 'orb-video', 'orb-world', 'eleven']) assert.equal(await call(n, 'https://example.com'), 403, n);
-  for (const n of ['orb', 'orb-live', 'orb-video', 'orb-world']) assert.notEqual(await call(n, 'https://www.g-datalabs.com'), 403, n);
+  for (const o of ['https://www.g-datalabs.com', 'https://g-datalabs-website.vercel.app']) for (const n of ['orb', 'orb-live', 'orb-video', 'orb-world']) assert.notEqual(await call(n, o), 403, n + ' ' + o);
 });
