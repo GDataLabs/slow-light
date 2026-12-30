@@ -18,3 +18,13 @@ test('the functions accept g-datalabs.com and still refuse strangers', async () 
   for (const n of ['orb', 'orb-live', 'orb-video', 'orb-world', 'eleven']) assert.equal(await call(n, 'https://example.com'), 403, n);
   for (const o of ['https://www.g-datalabs.com', 'https://g-datalabs-website.vercel.app']) for (const n of ['orb', 'orb-live', 'orb-video', 'orb-world']) assert.notEqual(await call(n, o), 403, n + ' ' + o);
 });
+
+test('g-datalabs.com/slow-light is the Orb alone', () => {
+  const html = fs.readFileSync('orb.html', 'utf8'), code = html.match(/<script>\n\/\* g-datalabs[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g, '');
+  const at = (hostname, pathname, search = '') => { const w = {}, seen = []; vm.runInNewContext(code, { window: w, location: { hostname, pathname, search, hash: '' }, history: { state: null, replaceState: (a, b, u) => seen.push(u) }, document: { documentElement: { classList: { add() {} } } } }); return [w.ORB_ONLY, w.ORB_FROM_GUIDEAI, seen[0]]; };
+  assert.deepEqual(at('www.g-datalabs.com', '/slow-light', '?from=guideai'), [true, true, '/slow-light/?from=guideai']);
+  assert.deepEqual(at('www.g-datalabs.com', '/slow-light/index.html'), [true, false, '/slow-light/']);
+  assert.equal(at('slow-light.vercel.app', '/orb.html')[0], false);
+  assert.equal(at('gdatalabs.github.io', '/slow-light/orb.html')[0], false);
+  for (const m of html.matchAll(/<a [^>]*href="(index|history)\.html"/g)) assert.match(m[0], /full-site/);
+});

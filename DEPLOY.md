@@ -24,7 +24,10 @@ always allowed.
 
 ## g-datalabs.com/slow-light
 
-The main website forwards `/slow-light` to `https://slow-light.vercel.app`. The two
+That address shows only the Orb. The main website forwards `/slow-light` to
+`https://slow-light.vercel.app/orb.html` (and `index.html` / `history.html` there open the
+Orb too); `orb.html` hides its links to the rest of Slow Light and saves no session
+history at that address. The full site stays at `https://slow-light.vercel.app`. The
 rewrites are written into the website's `vercel.json` by step 6 of `deploy-guideai.sh`
 in the GuideAI repo; keep them there, because that step replaces the whole list.
 `lib/site-origins.js` lets g-datalabs.com use the AI and voice functions, and

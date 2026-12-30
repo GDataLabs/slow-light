@@ -3,11 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Slow Light — the Orb (preview)</title>
+<script>
+/* g-datalabs.com/slow-light shows only the Orb (the website sends that address here).
+   There: no links to the rest of Slow Light and nothing kept in the shared browser. */
+(function(){
+  var h=location.hostname, p=location.pathname;
+  window.ORB_ONLY=/^\/slow-light(\/|$)/.test(p) && !/github\.io$/.test(h);
+  if(!window.ORB_ONLY) return;
+  if(!/\/slow-light\/$/.test(p)) history.replaceState(history.state,"","/slow-light/"+location.search+location.hash);
+  document.documentElement.classList.add("orb-only");
+  window.ORB_FROM_GUIDEAI=/[?&]from=guideai(&|$)/.test(location.search);
+})();
+</script>
+<title>Slow Light — the Orb</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&display=swap" rel="stylesheet">
 <style>
+.orb-only .full-site,[data-guideai][hidden]{display:none!important}
+a.obtn{display:inline-block;white-space:nowrap}
+html:not(.orb-only) .orb-site{display:none!important}
 :root{
   --ink:#e9eef2; --ink-dim:#9fb0bd; --ink-faint:#66788a; --accent:#7fd4c1;
   --font:"Atkinson Hyperlegible", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -311,13 +326,14 @@ body.world-active #answers,body.world-active #caption{visibility:hidden}
       <input type="checkbox" id="liveOptIn" disabled><select id="liveProvider"><option value="openai">GPT-Live 1</option><option value="gemini">Gemini Live</option></select>
       <span id="livePrivacy"></span><span id="liveAvailability"></span>
     </div>
-    <p><button class="obtn primary" id="beginBtn" style="font-size:17px; padding:15px 34px">I understand — begin</button>
-       <a class="obtn" href="index.html" style="text-decoration:none; margin-left:6px">Back to Slow Light</a>
-       <button class="obtn" id="introSettings" type="button" style="margin-left:6px">Voice &amp; settings</button></p>
+    <p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="obtn primary" id="beginBtn" style="font-size:17px; padding:15px 34px">I understand — begin</button>
+       <a class="obtn full-site" href="index.html" style="text-decoration:none">Back to Slow Light</a>
+       <a class="obtn" data-guideai hidden href="/guideai" style="text-decoration:none">Back to GuideAI</a>
+       <button class="obtn" id="introSettings" type="button" >Voice &amp; settings</button></p>
     <details class="fineprint">
       <summary>The full details…</summary>
       <p class="tiny" style="margin-top:10px">The orb is an automated guide, not a clinician. It can misunderstand you and say things that are wrong, and it is built only for gentle relaxation — never a substitute for professional help. If things feel heavy more days than not, bring that to a real person; in the US you can also text HOME to 741741, and in immediate danger call your local emergency number.</p>
-      <p class="tiny">Voice is optional. Your replies go to our AI service to understand your meaning and guide the conversation. After each question the orb listens for a few seconds — a small waveform shows exactly when it can hear you, and typing or sliding always works instead. When ElevenLabs is set up (⚙, top right), your short voice answers are sent there to be turned into text, and the orb's own lines and fixed scene descriptions are sent there to be spoken and drawn; otherwise your browser's own speech service is used. When video is on, a short scene description shaped by your answers is sent to fal to create the clips; higher quality looks sharper but takes longer to appear. AI and voice providers process the content sent to them under their own retention policies. Session reflections are saved in this browser. Motion here is slow, there is no strobing, and your device's reduce-motion setting is respected.</p>
+      <p class="tiny">Voice is optional. Your replies go to our AI service to understand your meaning and guide the conversation. After each question the orb listens for a few seconds — a small waveform shows exactly when it can hear you, and typing or sliding always works instead. When ElevenLabs is set up (⚙, top right), your short voice answers are sent there to be turned into text, and the orb's own lines and fixed scene descriptions are sent there to be spoken and drawn; otherwise your browser's own speech service is used. When video is on, a short scene description shaped by your answers is sent to fal to create the clips; higher quality looks sharper but takes longer to appear. AI and voice providers process the content sent to them under their own retention policies. <span class="full-site">Session reflections are saved in this browser.</span><span class="orb-site">Your answers are not saved in this browser.</span> Motion here is slow, there is no strobing, and your device's reduce-motion setting is respected.</p>
     </details>
   </div>
 </div>
@@ -2008,12 +2024,14 @@ function slowLights(count){
 }
 
 /* ----------------------- persistence ------------------------------- */
-function recentPlaces(){ try{ return JSON.parse(localStorage.getItem("slowlight.places")||"[]").slice(-5); }catch(e){ return []; } }
+function recentPlaces(){ if(window.ORB_ONLY) return []; try{ return JSON.parse(localStorage.getItem("slowlight.places")||"[]").slice(-5); }catch(e){ return []; } }
 function rememberPlace(text){
+  if(window.ORB_ONLY) return;
   try{ const t=String(text||"").slice(0,90); if(!t) return;
     localStorage.setItem("slowlight.places", JSON.stringify([...recentPlaces(), t].slice(-5))); }catch(e){}
 }
 function saveOrbSession(){
+  if(window.ORB_ONLY) return;   // shared address: keep nothing about how someone felt
   try{
     const rec={
       id:new Date().toISOString()+"~orb", t:Date.now(), src:"orb",
@@ -2030,13 +2048,22 @@ function saveOrbSession(){
     localStorage.setItem("slowlight.history", JSON.stringify(all.slice(-400)));
   }catch(e){}
 }
+/* Opened from GuideAI: offer the way back, to the page they came from when we can. */
+function guideaiLinks(root){
+  if(!window.ORB_FROM_GUIDEAI) return;
+  root.querySelectorAll("[data-guideai]").forEach(a=>{ a.hidden=false; a.onclick=e=>{
+    let same=false; try{ same=new URL(document.referrer).pathname.startsWith("/guideai"); }catch(_){}
+    if(same && history.length>1){ e.preventDefault(); history.back(); } }; });
+}
+guideaiLinks(document);
 function showExit(){
   const bar=document.createElement("div");
   bar.style.cssText="position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;gap:8px;flex-wrap:wrap;justify-content:center";
-  bar.innerHTML=`<a class="obtn" style="text-decoration:none" href="orb.html">Begin again</a>
-    <a class="obtn" style="text-decoration:none" href="index.html">Back to Slow Light</a>
-    <a class="obtn" style="text-decoration:none" href="history.html">How it's been going</a>`;
-  document.body.appendChild(bar);
+  bar.innerHTML=`<a class="obtn" style="text-decoration:none" href="${window.ORB_ONLY?"./"+location.search:"orb.html"}">Begin again</a>
+    <a class="obtn" data-guideai hidden style="text-decoration:none" href="/guideai">Back to GuideAI</a>
+    <a class="obtn full-site" style="text-decoration:none" href="index.html">Back to Slow Light</a>
+    <a class="obtn full-site" style="text-decoration:none" href="history.html">How it's been going</a>`;
+  document.body.appendChild(bar); guideaiLinks(bar);
 }
 
 /* ----------------------- voice settings ---------------------------- */
